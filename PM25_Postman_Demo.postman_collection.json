@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "PM25 Backend Demo",
+    "description": "Demo collection for PM2.5 backend APIs. Start backend with: node server2.js",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "chartId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Basic Check",
+      "item": [
+        {
+          "name": "GET root",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "GET stations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/stations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Trend 2024 2025 2026",
+      "item": [
+        {
+          "name": "GET trend Keelung",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analysis/trend?sitename=%E5%9F%BA%E9%9A%86"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Custom Analysis",
+      "item": [
+        {
+          "name": "GET custom month",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analysis/custom?sitename=%E5%9F%BA%E9%9A%86&groupBy=month&startYear=2024&endYear=2026"
+          }
+        },
+        {
+          "name": "GET custom quarter",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analysis/custom?sitename=%E5%9F%BA%E9%9A%86&groupBy=quarter&startYear=2024&endYear=2026"
+          }
+        },
+        {
+          "name": "GET custom year",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analysis/custom?sitename=%E5%9F%BA%E9%9A%86&groupBy=year&startYear=2024&endYear=2026"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Insert 2026 Data",
+      "item": [
+        {
+          "name": "POST sensor data 2026",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sitename\": \"\\u57fa\\u9686\",\n  \"itemengname\": \"PM2.5\",\n  \"monitormonth\": 202601,\n  \"concentration\": 12.5\n}"
+            },
+            "url": "{{baseUrl}}/api/sensor-data"
+          }
+        },
+        {
+          "name": "GET trend after insert",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/analysis/trend?sitename=%E5%9F%BA%E9%9A%86"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Charts CRUD",
+      "item": [
+        {
+          "name": "POST create chart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json._id) {",
+                  "  pm.collectionVariables.set('chartId', json._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chartName\": \"Keelung 2024-2026 Monthly Average\",\n  \"chartType\": \"line\",\n  \"selectedStation\": \"\\u57fa\\u9686\",\n  \"itemengname\": \"PM2.5\",\n  \"groupBy\": \"month\",\n  \"startYear\": 2024,\n  \"endYear\": 2026,\n  \"query\": {\n    \"sitename\": \"\\u57fa\\u9686\",\n    \"groupBy\": \"month\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/charts"
+          }
+        },
+        {
+          "name": "GET all charts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/charts"
+          }
+        },
+        {
+          "name": "GET chart by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/charts/{{chartId}}"
+          }
+        },
+        {
+          "name": "PUT update chart",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"chartName\": \"Keelung 2024-2026 Yearly Average Updated\",\n  \"chartType\": \"bar\",\n  \"selectedStation\": \"\\u57fa\\u9686\",\n  \"itemengname\": \"PM2.5\",\n  \"groupBy\": \"year\",\n  \"startYear\": 2024,\n  \"endYear\": 2026\n}"
+            },
+            "url": "{{baseUrl}}/api/charts/{{chartId}}"
+          }
+        },
+        {
+          "name": "DELETE chart",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/charts/{{chartId}}"
+          }
+        }
+      ]
+    }
+  ]
+}
