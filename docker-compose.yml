@@ -1,0 +1,29 @@
+services:
+  backend:
+    image: chiaminxu/pm25-backend:latest
+    container_name: backend-server
+    depends_on:
+      - mongodb
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/Lab
+    ports:
+      - "3000:3000"
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongodb-server
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  frontend:
+    image: chiaminxu/pm25-frontend:latest
+    container_name: frontend-server
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:
